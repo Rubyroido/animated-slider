@@ -5,12 +5,12 @@
   min-height: 568px;
   max-height: 1080px;
   height: 100vh;
-  border: 1px solid $dark-blue-color;
+  border: 1px solid rgba($dark-blue-color, 0.1);
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background-color: white;
+  background-color: $light-grey-color;
 }
 
 .slider-section__header {
@@ -43,6 +43,118 @@
   height: 570px;
   position: relative;
   margin-top: 215px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+
+  .slider-section__years {
+    position: absolute;
+    top: 255px;
+    left: 50%;
+    transform: translateY(-50%) translateX(-50%);
+    font-size: 200px;
+    font-family: $font-pt;
+    font-weight: bold;
+    display: flex;
+    flex-direction: row;
+    gap: 70px;
+    pointer-events: none;
+
+    .slider-section__start {
+      color: $violet-color;
+    }
+
+    .slider-section__end {
+      color: $pink-color;
+    }
+  }
+
+  .slider-section__revolver {
+    position: absolute;
+    top: 265px;
+    left: 50%;
+    width: 530px;
+    height: 530px;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+
+    .revolver__item {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      cursor: pointer;
+
+      .revolver__dot {
+        width: 6px;
+        height: 6px;
+        background-color: $dark-blue-color;
+        border: 1px solid $dark-blue-color;
+        border-radius: 50%;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        font-family: "PT Sans", sans-serif;
+        font-size: 0;
+        color: $dark-blue-color;
+        transition: all 0.4s ease-in-out;
+      }
+
+      &:hover,
+      &.active {
+        .revolver__dot {
+          width: 56px;
+          height: 56px;
+          background-color: $light-grey-color;
+          font-size: 20px;
+          border: 1px solid rgba($dark-blue-color, 0.4);
+          z-index: 10;
+        }
+      }
+
+      .revolver__label {
+        padding: 0;
+        position: absolute;
+        left: 80px;
+
+        background-color: $light-grey-color;
+        border-radius: 8px;
+
+        font-family: $font-pt;
+        font-weight: 700;
+        font-size: 20px;
+        line-height: 30px;
+        color: $dark-blue-color;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.4s ease,
+          visibility 0.4s ease;
+        pointer-events: none;
+        z-index: 20;
+      }
+
+      &.active .revolver__label {
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+    svg {
+      position: absolute;
+      width: 530px;
+      height: 530px;
+      z-index: 1;
+    }
+  }
 
   .slider-section__controls-block {
     position: absolute;
@@ -53,7 +165,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    
+
     span {
       font-family: $font-pt;
       font-weight: normal;
@@ -68,13 +180,19 @@
       justify-content: space-between;
 
       .slider-section__button {
-        background-color: #f1efef;
+        background-color: $light-grey-color;
         width: 50px;
         height: 50px;
         border-radius: 50%;
         border: 1px solid $dark-blue-color;
         background-position: center;
         background-repeat: no-repeat;
+        cursor: pointer;
+
+        &:disabled {
+          opacity: 0.5;
+          pointer-events: none;
+        }
 
         &:hover {
           background-color: white;
@@ -118,7 +236,7 @@
 }
 
 .slider__background-circle {
-  z-index: 0;
+  z-index: 1;
   display: block;
   position: absolute;
   top: 480px;
