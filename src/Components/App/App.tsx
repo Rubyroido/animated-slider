@@ -3,7 +3,7 @@ import SliderSection from "../SliderSection/SliderSection";
 
 const App = () => {
   return (
-    <div>
+    <div className="app">
       <SliderSection />
     </div>
   );
