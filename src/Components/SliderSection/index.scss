@@ -50,6 +50,16 @@
     left: 0;
     width: 120px;
     height: 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    
+    span {
+      font-family: $font-pt;
+      font-weight: normal;
+      font-size: 14px;
+      color: $dark-blue-color;
+    }
 
     .slider-section__buttons {
       display: flex;
@@ -58,7 +68,7 @@
       justify-content: space-between;
 
       .slider-section__button {
-        background-color: #e5e3e3;
+        background-color: #f1efef;
         width: 50px;
         height: 50px;
         border-radius: 50%;
