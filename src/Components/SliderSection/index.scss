@@ -7,6 +7,10 @@
   height: 100vh;
   border: 1px solid $dark-blue-color;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: white;
 }
 
 .slider-section__header {
@@ -31,6 +35,50 @@
     font-weight: bold;
     font-family: $font-pt;
     color: $dark-blue-color;
+  }
+}
+
+.slider-section__main-block {
+  width: 1280px;
+  height: 570px;
+  position: relative;
+  margin-top: 215px;
+
+  .slider-section__controls-block {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 120px;
+    height: 88px;
+
+    .slider-section__buttons {
+      display: flex;
+      width: 100%;
+      flex-direction: row;
+      justify-content: space-between;
+
+      .slider-section__button {
+        background-color: #e5e3e3;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 1px solid $dark-blue-color;
+        background-position: center;
+        background-repeat: no-repeat;
+
+        &:hover {
+          background-color: white;
+        }
+      }
+
+      .slider-section__button_prev {
+        background-image: url("../../assets/icons/arrow-left.svg");
+      }
+
+      .slider-section__button_next {
+        background-image: url("../../assets/icons/arrow-right.svg");
+      }
+    }
   }
 }
 
@@ -60,6 +108,7 @@
 }
 
 .slider__background-circle {
+  z-index: 0;
   display: block;
   position: absolute;
   top: 480px;
