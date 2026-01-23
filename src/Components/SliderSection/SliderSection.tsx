@@ -10,6 +10,7 @@ const SliderSection = () => {
 
       <span className="slider__background-line slider__background-line_vertical" />
       <span className="slider__background-line slider__background-line_horizontal" />
+      <span className="slider__background-circle" />
     </section>
   );
 };

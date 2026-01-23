@@ -1,6 +1,8 @@
 .slider-section {
   max-width: 1440px;
+  min-width: 320px;
   width: 100vw;
+  min-height: 568px;
   max-height: 1080px;
   height: 100vh;
   border: 1px solid $dark-blue-color;
@@ -55,4 +57,17 @@
   top: 480px;
   left: 0;
   transform: translateY(-50%);
+}
+
+.slider__background-circle {
+  display: block;
+  position: absolute;
+  top: 480px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50%);
+  width: 530px;
+  height: 530px;
+  border-radius: 50%;
+  border: 1px solid $dark-blue-color;
+  opacity: 0.1;
 }
