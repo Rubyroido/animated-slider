@@ -110,7 +110,6 @@ const SliderSection = () => {
   const [data, setData] = useState<IDataItem[]>([]);
   const [selectedPeriod, setSelectedPeriod] = useState<number>(0);
 
-  const revolverRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<HTMLDivElement[]>([]);
   const isInitialRender = useRef(true);
 
@@ -124,25 +123,13 @@ const SliderSection = () => {
     const items = itemsRef.current;
     const step = 1 / data.length;
 
-    if (isInitialRender.current) {
-      items.forEach((item, i) => {
-        gsap.set(item, {
-          motionPath: {
-            path: "#circlePath",
-            align: "#circlePath",
-            alignOrigin: [0.5, 0.5],
-            start: i * step,
-          },
-        });
-      });
-      isInitialRender.current = false;
-    }
+    const animationDuration = isInitialRender.current ? 0 : 0.8;
 
     items.forEach((item, i) => {
       const rotationOffset = selectedPeriod * step;
 
       gsap.to(item, {
-        duration: 0.8,
+        duration: animationDuration,
         ease: "power2.inOut",
         motionPath: {
           path: "#circlePath",
@@ -153,11 +140,16 @@ const SliderSection = () => {
         },
       });
     });
+
+    isInitialRender.current = false;
   }, [selectedPeriod, data]);
 
-  const handleNext = () =>
-    setSelectedPeriod((prev) => Math.min(prev + 1, data.length - 1));
-  const handlePrev = () => setSelectedPeriod((prev) => Math.max(prev - 1, 0));
+  const handleNext = () => {
+    setSelectedPeriod((prev) => prev + 1);
+  };
+  const handlePrev = () => {
+    setSelectedPeriod((prev) => prev - 1);
+  };
 
   return (
     <section className="slider-section">
@@ -167,12 +159,13 @@ const SliderSection = () => {
       </div>
 
       <div className="slider-section__main-block">
-        <div className="slider-section__revolver" ref={revolverRef}>
+        <div className="slider-section__revolver">
           <svg>
             <path
               id="circlePath"
               d="M 265, 0 a 265,265 0 1,1 0,530 a 265,265 0 1,1 0,-530"
               fill="none"
+              transform="rotate(25, 265, 265)"
             />
           </svg>
           {data?.map((item, index) => (
@@ -217,7 +210,6 @@ const SliderSection = () => {
 
       <span className="slider__background-line slider__background-line_vertical" />
       <span className="slider__background-line slider__background-line_horizontal" />
-      <span className="slider__background-circle" />
     </section>
   );
 };

@@ -76,6 +76,8 @@
     width: 530px;
     height: 530px;
     transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid rgba($dark-blue-color, 0.1);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -233,18 +235,4 @@
   top: 480px;
   left: 0;
   transform: translateY(-50%);
-}
-
-.slider__background-circle {
-  z-index: 1;
-  display: block;
-  position: absolute;
-  top: 480px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-50%);
-  width: 530px;
-  height: 530px;
-  border-radius: 50%;
-  border: 1px solid $dark-blue-color;
-  opacity: 0.1;
 }
