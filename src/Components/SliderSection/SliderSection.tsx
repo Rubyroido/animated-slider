@@ -112,6 +112,7 @@ const SliderSection = () => {
 
   const itemsRef = useRef<HTMLDivElement[]>([]);
   const isInitialRender = useRef(true);
+  const prevPeriodRef = useRef(selectedPeriod);
 
   useEffect(() => {
     setData(mockData);
@@ -122,25 +123,26 @@ const SliderSection = () => {
 
     const items = itemsRef.current;
     const step = 1 / data.length;
-
     const animationDuration = isInitialRender.current ? 0 : 0.8;
 
     items.forEach((item, i) => {
-      const rotationOffset = selectedPeriod * step;
+      const endPos = i * step - selectedPeriod * step;
+      const startPos = i * step - prevPeriodRef.current * step;
 
       gsap.to(item, {
         duration: animationDuration,
         ease: "power2.inOut",
         motionPath: {
           path: "#circlePath",
-          start: i * step - (selectedPeriod - 1) * step,
-          end: i * step - rotationOffset,
+          start: startPos,
+          end: endPos,
           align: "#circlePath",
           alignOrigin: [0.5, 0.5],
         },
       });
     });
 
+    prevPeriodRef.current = selectedPeriod;
     isInitialRender.current = false;
   }, [selectedPeriod, data]);
 
@@ -175,6 +177,7 @@ const SliderSection = () => {
               ref={(el) => {
                 if (el) itemsRef.current[index] = el;
               }}
+              onClick={() => setSelectedPeriod(index)}
             >
               <div className="revolver__dot">{index + 1}</div>
               {selectedPeriod === index && (
