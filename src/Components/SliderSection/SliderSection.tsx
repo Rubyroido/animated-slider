@@ -114,14 +114,15 @@ const mockData = [
 const SliderSection = () => {
   const [data, setData] = useState<IDataItem[]>([]);
   const [selectedPeriod, setSelectedPeriod] = useState<number>(0);
-  const [visible, setVisible] = useState(true);
+  const [activeFacts, setActiveFacts] = useState(data[0]?.factList || []);
 
-  const itemsRef = useRef<HTMLDivElement[]>([]);
   const isInitialRender = useRef(true);
   const prevPeriodRef = useRef(selectedPeriod);
 
+  const itemsRef = useRef<HTMLDivElement[]>([]);
   const startYearRef = useRef<HTMLParagraphElement>(null);
   const endYearRef = useRef<HTMLParagraphElement>(null);
+  const swiperWrapperRef = useRef<HTMLParagraphElement>(null);
 
   const animateYears = (
     prevIndex: number,
@@ -183,6 +184,20 @@ const SliderSection = () => {
     });
   };
 
+  const animateSwiperFadeAway = (duration: number) => {
+    gsap.to(swiperWrapperRef.current, {
+      opacity: 0,
+      duration,
+    });
+  };
+
+  const animateSwiperAppear = (duration: number) => {
+    gsap.to(swiperWrapperRef.current, {
+      opacity: 1,
+      duration,
+    });
+  };
+
   const handleNext = () => {
     setSelectedPeriod((prev) => prev + 1);
   };
@@ -201,20 +216,26 @@ const SliderSection = () => {
     const prev = prevPeriodRef.current;
 
     if (!isInitialRender.current) {
-      setVisible(false);
-      const timeout = setTimeout(() => setVisible(true), 600);
-
       animateYears(prev, selectedPeriod, duration);
       animateRevolver(prev, selectedPeriod, duration);
       animateLabel(duration);
 
+      animateSwiperFadeAway(duration / 2);
+
+      const timeout = setTimeout(() => {
+        setActiveFacts(data[selectedPeriod].factList);
+
+        animateSwiperAppear(duration / 2);
+      }, 400);
+
       prevPeriodRef.current = selectedPeriod;
       isInitialRender.current = false;
+
       return () => clearTimeout(timeout);
     } else {
-      animateYears(selectedPeriod, selectedPeriod, 0);
       animateRevolver(selectedPeriod, selectedPeriod, 0);
       isInitialRender.current = false;
+      setActiveFacts(data[selectedPeriod].factList);
     }
   }, [selectedPeriod, data]);
 
@@ -278,10 +299,8 @@ const SliderSection = () => {
         </div>
       </div>
 
-      <div
-        className={`swiper-container-wrapper ${visible ? "" : "swiper-container-wrapper_invisible"}`}
-      >
-        <div className="swiper__button swiper__button_prev custom-prev"></div>
+      <div className="swiper-container-wrapper" ref={swiperWrapperRef}>
+        <div className="swiper__button swiper__button_prev custom-prev" />
         <Swiper
           modules={[Navigation, Pagination, Scrollbar]}
           slidesPerView={3}
@@ -292,7 +311,7 @@ const SliderSection = () => {
             nextEl: ".custom-next",
           }}
         >
-          {data[selectedPeriod]?.factList?.map((item, index) => {
+          {activeFacts.map((item, index) => {
             return (
               <SwiperSlide key={index}>
                 <div className="slider__info-block">
@@ -303,7 +322,7 @@ const SliderSection = () => {
             );
           })}
         </Swiper>
-        <div className="swiper__button swiper__button_next custom-next"></div>
+        <div className="swiper__button swiper__button_next custom-next" />
       </div>
 
       <span className="slider__background-line slider__background-line_vertical" />
