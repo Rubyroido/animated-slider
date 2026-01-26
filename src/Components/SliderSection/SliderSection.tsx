@@ -1,7 +1,12 @@
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/scrollbar";
 import "./index.scss";
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, Pagination, Scrollbar } from "swiper/modules";
 
 import { IDataItem } from "./types/IDataItem";
 
@@ -15,23 +20,23 @@ const mockData = [
     factList: [
       {
         year: 1987,
-        fact: "",
+        fact: "На экраны вышел фильм «Последний император» Бернардо Бертолуччи, получивший 9 премий «Оскар».",
       },
       {
         year: 1988,
-        fact: "",
+        fact: "Состоялась премьера культового боевика «Крепкий орешек» с Брюсом Уиллисом, перевернувшего жанр экшена.",
       },
       {
         year: 1989,
-        fact: "",
+        fact: "Вышел анимационный фильм «Русалочка», положивший начало эпохе «Ренессанса Disney».",
       },
       {
         year: 1990,
-        fact: "",
+        fact: "Релиз фильма «Привидение» с Патриком Суэйзи, ставший самым кассовым фильмом года в мировом прокате.",
       },
       {
         year: 1991,
-        fact: "",
+        fact: "Премьера «Терминатора 2», совершившего революцию в области компьютерных спецэффектов в кино.",
       },
     ],
   },
@@ -42,42 +47,42 @@ const mockData = [
     factList: [
       {
         year: 1992,
-        fact: "",
+        fact: "Донна Тартт опубликовала свой дебютный роман «Тайная история», ставший бестселлером и классикой жанра.",
       },
       {
         year: 1994,
-        fact: "",
+        fact: "Харуки Мураками выпустил первую часть масштабного романа «Хроники Заводной Птицы».",
       },
       {
         year: 1995,
-        fact: "",
+        fact: "Нобелевскую премию по литературе получил ирландский поэт Шеймас Хини за красоту и глубину слога.",
       },
       {
         year: 1997,
-        fact: "",
+        fact: "В Великобритании вышла первая книга о Гарри Поттере, изменившая мир современной детской литературы.",
       },
     ],
   },
   {
-    name: "",
+    name: "Технологии",
     startYear: 1999,
     endYear: 2004,
     factList: [
       {
         year: 1999,
-        fact: "",
+        fact: "Появился сервис Napster, навсегда изменивший способ обмена музыкой и потребления цифрового контента.",
       },
       {
         year: 2000,
-        fact: "",
+        fact: "Мир благополучно преодолел «Проблему 2000 года», которая грозила массовыми сбоями компьютерных систем.",
       },
       {
         year: 2002,
-        fact: "",
+        fact: "Запуск сервиса Xbox Live заложил основы современных онлайн-сервисов для игровых консолей.",
       },
       {
         year: 2003,
-        fact: "",
+        fact: "Успешно завершен проект «Геном человека», открывший новые горизонты в медицине и биологии.",
       },
     ],
   },
@@ -88,19 +93,19 @@ const mockData = [
     factList: [
       {
         year: 2015,
-        fact: "",
+        fact: "Впервые были обнаружены гравитационные волны, что подтвердило предсказания Общей теории относительности Эйнштейна.",
       },
       {
         year: 2016,
-        fact: "",
+        fact: "Ученые открыли планету Проксима Центавра b — ближайшую к Солнечной системе потенциально обитаемую планету.",
       },
       {
         year: 2017,
-        fact: "",
+        fact: "Впервые в истории успешно проведено редактирование генома человеческого эмбриона в США.",
       },
       {
         year: 2018,
-        fact: "",
+        fact: "Миссия InSight успешно приземлилась на Марсе для изучения внутреннего строения и сейсмической активности планеты.",
       },
     ],
   },
@@ -109,6 +114,7 @@ const mockData = [
 const SliderSection = () => {
   const [data, setData] = useState<IDataItem[]>([]);
   const [selectedPeriod, setSelectedPeriod] = useState<number>(0);
+  const [visible, setVisible] = useState(true);
 
   const itemsRef = useRef<HTMLDivElement[]>([]);
   const isInitialRender = useRef(true);
@@ -121,9 +127,19 @@ const SliderSection = () => {
   useLayoutEffect(() => {
     if (data.length === 0) return;
 
+    let timeout: ReturnType<typeof setTimeout>;
+
+    if (!isInitialRender.current) {
+      setVisible(false);
+
+      timeout = setTimeout(() => {
+        setVisible(true);
+      }, 1000);
+    }
+
     const items = itemsRef.current;
     const step = 1 / data.length;
-    const animationDuration = isInitialRender.current ? 0 : 0.8;
+    const animationDuration = isInitialRender.current ? 0 : 1.5;
 
     items.forEach((item, i) => {
       const endPos = i * step - selectedPeriod * step;
@@ -144,6 +160,7 @@ const SliderSection = () => {
 
     prevPeriodRef.current = selectedPeriod;
     isInitialRender.current = false;
+    return () => clearTimeout(timeout);
   }, [selectedPeriod, data]);
 
   const handleNext = () => {
@@ -209,6 +226,34 @@ const SliderSection = () => {
             />
           </div>
         </div>
+      </div>
+
+      <div
+        className={`swiper-container-wrapper ${visible ? "" : "swiper-container-wrapper_invisible"}`}
+      >
+        <div className="swiper__button swiper__button_prev custom-prev"></div>
+        <Swiper
+          modules={[Navigation, Pagination, Scrollbar]}
+          slidesPerView={3}
+          spaceBetween={50}
+          scrollbar={{ draggable: true }}
+          navigation={{
+            prevEl: ".custom-prev",
+            nextEl: ".custom-next",
+          }}
+        >
+          {data[selectedPeriod]?.factList?.map((item, index) => {
+            return (
+              <SwiperSlide key={index}>
+                <div className="slider__info-block">
+                  <h4>{item.year}</h4>
+                  <p>{item.fact}</p>
+                </div>
+              </SwiperSlide>
+            );
+          })}
+        </Swiper>
+        <div className="swiper__button swiper__button_next custom-next"></div>
       </div>
 
       <span className="slider__background-line slider__background-line_vertical" />
