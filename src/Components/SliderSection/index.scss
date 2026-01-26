@@ -139,9 +139,6 @@
         white-space: nowrap;
         opacity: 0;
         visibility: hidden;
-        transition:
-          opacity 0.4s ease,
-          visibility 0.4s ease;
         pointer-events: none;
         z-index: 20;
       }

@@ -123,10 +123,6 @@ const SliderSection = () => {
   const startYearRef = useRef<HTMLParagraphElement>(null);
   const endYearRef = useRef<HTMLParagraphElement>(null);
 
-  useEffect(() => {
-    setData(mockData);
-  }, []);
-
   const animateYears = (
     prevIndex: number,
     nextIndex: number,
@@ -175,6 +171,29 @@ const SliderSection = () => {
     });
   };
 
+  const animateLabel = (duration: number) => {
+    gsap.set(".revolver__label", { opacity: 0, visibility: "hidden" });
+
+    gsap.to(`.revolver__item.active .revolver__label`, {
+      opacity: 1,
+      visibility: "visible",
+      duration: 0.4,
+      delay: duration / 2,
+      ease: "power2.out",
+    });
+  };
+
+  const handleNext = () => {
+    setSelectedPeriod((prev) => prev + 1);
+  };
+  const handlePrev = () => {
+    setSelectedPeriod((prev) => prev - 1);
+  };
+
+  useEffect(() => {
+    setData(mockData);
+  }, []);
+
   useLayoutEffect(() => {
     if (data.length === 0) return;
 
@@ -187,6 +206,7 @@ const SliderSection = () => {
 
       animateYears(prev, selectedPeriod, duration);
       animateRevolver(prev, selectedPeriod, duration);
+      animateLabel(duration);
 
       prevPeriodRef.current = selectedPeriod;
       isInitialRender.current = false;
@@ -197,13 +217,6 @@ const SliderSection = () => {
       isInitialRender.current = false;
     }
   }, [selectedPeriod, data]);
-
-  const handleNext = () => {
-    setSelectedPeriod((prev) => prev + 1);
-  };
-  const handlePrev = () => {
-    setSelectedPeriod((prev) => prev - 1);
-  };
 
   return (
     <section className="slider-section">
