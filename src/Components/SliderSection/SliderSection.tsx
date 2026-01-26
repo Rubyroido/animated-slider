@@ -303,7 +303,17 @@ const SliderSection = () => {
         <div className="swiper__button swiper__button_prev custom-prev" />
         <Swiper
           modules={[Navigation, Pagination, Scrollbar]}
-          slidesPerView={3}
+          slidesPerView={1.5}
+          breakpoints={{
+            768: {
+              slidesPerView: 2,
+              spaceBetween: 20,
+            },
+            1200: {
+              slidesPerView: 3,
+              spaceBetween: 50,
+            },
+          }}
           spaceBetween={50}
           scrollbar={{ draggable: true }}
           navigation={{
@@ -325,6 +335,36 @@ const SliderSection = () => {
         <div className="swiper__button swiper__button_next custom-next" />
       </div>
 
+      <div className="swiper__mobile-pagination">
+        <div className="slider-section__controls-block_mobile">
+          <span>
+            0{selectedPeriod + 1}/0{data?.length}
+          </span>
+          <div className="slider-section__buttons">
+            <button
+              className="slider-section__button slider-section__button_prev"
+              disabled={selectedPeriod === 0}
+              onClick={handlePrev}
+            />
+            <button
+              className="slider-section__button slider-section__button_next"
+              disabled={selectedPeriod === data.length - 1}
+              onClick={handleNext}
+            />
+          </div>
+        </div>
+        <div className="swiper__mobile-pages">
+          {data?.map((item, index) => {
+            return (
+              <span
+                key={index}
+                className={`swiper__mobile-page ${selectedPeriod === index ? "active" : ""}`}
+                onClick={() => setSelectedPeriod(index)}
+              />
+            );
+          })}
+        </div>
+      </div>
       <span className="slider__background-line slider__background-line_vertical" />
       <span className="slider__background-line slider__background-line_horizontal" />
     </section>
