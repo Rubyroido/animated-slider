@@ -120,47 +120,82 @@ const SliderSection = () => {
   const isInitialRender = useRef(true);
   const prevPeriodRef = useRef(selectedPeriod);
 
+  const startYearRef = useRef<HTMLParagraphElement>(null);
+  const endYearRef = useRef<HTMLParagraphElement>(null);
+
   useEffect(() => {
     setData(mockData);
   }, []);
 
-  useLayoutEffect(() => {
-    if (data.length === 0) return;
+  const animateYears = (
+    prevIndex: number,
+    nextIndex: number,
+    duration: number,
+  ) => {
+    const prevData = data[prevIndex];
+    const nextData = data[nextIndex];
+    if (!prevData || !nextData) return;
 
-    let timeout: ReturnType<typeof setTimeout>;
+    const values = { start: prevData.startYear, end: prevData.endYear };
 
-    if (!isInitialRender.current) {
-      setVisible(false);
+    gsap.to(values, {
+      start: nextData.startYear,
+      end: nextData.endYear,
+      duration,
+      ease: "power2.inOut",
+      onUpdate: () => {
+        if (startYearRef.current)
+          startYearRef.current.textContent = Math.round(
+            values.start,
+          ).toString();
+        if (endYearRef.current)
+          endYearRef.current.textContent = Math.round(values.end).toString();
+      },
+    });
+  };
 
-      timeout = setTimeout(() => {
-        setVisible(true);
-      }, 1000);
-    }
-
-    const items = itemsRef.current;
+  const animateRevolver = (
+    prevIndex: number,
+    nextIndex: number,
+    duration: number,
+  ) => {
     const step = 1 / data.length;
-    const animationDuration = isInitialRender.current ? 0 : 1.5;
-
-    items.forEach((item, i) => {
-      const endPos = i * step - selectedPeriod * step;
-      const startPos = i * step - prevPeriodRef.current * step;
-
+    itemsRef.current.forEach((item, i) => {
       gsap.to(item, {
-        duration: animationDuration,
+        duration,
         ease: "power2.inOut",
         motionPath: {
           path: "#circlePath",
-          start: startPos,
-          end: endPos,
+          start: i * step - prevIndex * step,
+          end: i * step - nextIndex * step,
           align: "#circlePath",
           alignOrigin: [0.5, 0.5],
         },
       });
     });
+  };
 
-    prevPeriodRef.current = selectedPeriod;
-    isInitialRender.current = false;
-    return () => clearTimeout(timeout);
+  useLayoutEffect(() => {
+    if (data.length === 0) return;
+
+    const duration = isInitialRender.current ? 0 : 1;
+    const prev = prevPeriodRef.current;
+
+    if (!isInitialRender.current) {
+      setVisible(false);
+      const timeout = setTimeout(() => setVisible(true), 600);
+
+      animateYears(prev, selectedPeriod, duration);
+      animateRevolver(prev, selectedPeriod, duration);
+
+      prevPeriodRef.current = selectedPeriod;
+      isInitialRender.current = false;
+      return () => clearTimeout(timeout);
+    } else {
+      animateYears(selectedPeriod, selectedPeriod, 0);
+      animateRevolver(selectedPeriod, selectedPeriod, 0);
+      isInitialRender.current = false;
+    }
   }, [selectedPeriod, data]);
 
   const handleNext = () => {
@@ -204,10 +239,12 @@ const SliderSection = () => {
           ))}
         </div>
         <div className="slider-section__years">
-          <p className="slider-section__start">
+          <p className="slider-section__start" ref={startYearRef}>
             {data[selectedPeriod]?.startYear}
           </p>
-          <p className="slider-section__end">{data[selectedPeriod]?.endYear}</p>
+          <p className="slider-section__end" ref={endYearRef}>
+            {data[selectedPeriod]?.endYear}
+          </p>
         </div>
         <div className="slider-section__controls-block">
           <span>
